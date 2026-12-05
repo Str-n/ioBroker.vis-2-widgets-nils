@@ -8,10 +8,16 @@ on increases, gold record celebration, and a visible stale/offline indicator.
 ## Touch controls
 
 Tap the score to open the sofa page (living room); swipe left/right between the
-score, sofa and oven (kitchen) pages. Each room lists only its confirmed-on lamps.
+score, sofa, oven (kitchen), bathtub (bathroom), desk (office), and door
+(hallway) pages. Each room lists only its confirmed-on lamps.
 Tap a lamp row to request **OFF**. Living-room lamps are numbered 1/2/3 in the
 supplied order. Kitchen rows show table, island, oven and cupboard pictograms with
-short German labels. All four kitchen lamps fit without scrolling. The large room
+short German labels. Office has one lamp. Bathroom has downstairs and upstairs lamps; hallway has
+two downstairs lamps, one upstairs lamp and one attic lamp. House pictograms
+highlight the relevant floor, with short labels `Unten1`, `Unten2`, `Oben`,
+and `Dach` (bathroom: `Unten` / `Oben`). A small house beside the room icon
+indicates that the page spans multiple floors.
+The office uses the supplied `guestRoom` state. All four kitchen lamps fit without scrolling. The large room
 icon returns to the score, as does 15 seconds of inactivity. Side arrows offer an
 alternative to swiping. A sideways movement of about 4 mm changes the page
 immediately, once per gesture; lifting afterward never also taps a lamp. An empty room shows a check mark and `Alles aus!`.
@@ -22,7 +28,7 @@ off a different lamp at release. A pending row shows `...` until actual OFF is
 confirmed. Failed or unconfirmed commands show `Nochmal tippen`; reconnects never
 replay old requests. Loss of connectivity disables switching.
 
-`lamps.py` is the host's fixed seven-lamp allowlist. The board sends a lamp index,
+`lamps.py` is the host's fixed fourteen-lamp allowlist. The board sends a lamp index,
 never an ioBroker ID or an arbitrary value. The bridge validates writable Boolean
 metadata and a fresh acknowledged state, then writes only `false` with `ack=false`.
 It verifies actual state through the next polls. Touch requests are manual actions:
@@ -42,11 +48,11 @@ energyGame.js -> existing ioBroker simple-api (:8087)
              -> Python bridge on hp400 -> USB serial -> RP2040 display
 ```
 
-The bridge reads the seven lamp states plus `score.daily`, `score.highScore`, and `day.key` under
+The bridge reads the fourteen lamp states plus `score.daily`, `score.highScore`, and `day.key` under
 `0_userdata.0.energyGame` in one `getBulk` request every 0.5 seconds. This is
 polling, with typical update latency below one second. Increases within one poll
 are combined into one `+N` animation. The bridge reads game states and lamp status; it writes only explicit touch-triggered
-OFF requests to the seven configured lamps. It never writes game scores. It needs no new adapters, MQTT topics,
+OFF requests to the fourteen configured lamps. It never writes game scores. It needs no new adapters, MQTT topics,
 server-side script, npm packages, Python packages, or compiler.
 
 On startup/reconnection, the current score is loaded silently. Duplicate packets,

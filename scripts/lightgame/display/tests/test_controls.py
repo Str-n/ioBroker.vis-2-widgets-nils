@@ -12,7 +12,8 @@ from lamps import LAMPS
 
 
 def state(lights=None):
-    return {'session': 'test', 'lights': lights or [1, 1, 0, 1, 1, 1, 1]}
+    values = lights if lights is not None else [1, 1, 0, 1, 1, 1, 1]
+    return {'session': 'test', 'lights': values + [0] * (len(LAMPS) - len(values))}
 
 
 def tap(c, x, y, t=100):
@@ -21,6 +22,52 @@ def tap(c, x, y, t=100):
 
 
 class ControlsTests(unittest.TestCase):
+    def test_new_rooms_filter_and_target_correct_lamps(self):
+        for page, indices in ((3, [7, 13]), (4, [8]), (5, [9, 10, 11, 12])):
+            c = Controls()
+            c.update(state([1] * len(LAMPS)), 0)
+            c.page = page
+            self.assertEqual(c.visible(), indices)
+            tap(c, 100, 90)
+            self.assertEqual(c.command['lamp'], indices[0])
+            c.command = None
+            lights = [1] * len(LAMPS)
+            lights[indices[0]] = 0
+            c.update(state(lights), 200)
+            self.assertEqual(c.visible(), indices[1:])
+        self.assertEqual(LAMPS[7], 'hm-rpc.1.001618A99C5D43.6.STATE')
+        self.assertEqual(LAMPS[8], 'hm-rpc.1.001618A99C5D43.2.STATE')
+        self.assertEqual(LAMPS[9:11], ('hm-rpc.1.001618A99C5D43.10.STATE', 'hm-rpc.1.001618A99C5D43.14.STATE'))
+
+    def test_upstairs_targets_keep_floor_order(self):
+        from controls import LAMP_ICONS
+        for page, row, index, address in (
+            (5, 2, 11, 'hm-rpc.1.001618A99C5BEF.22.STATE'),
+            (5, 3, 12, 'hm-rpc.1.001618A99C5BEF.30.STATE'),
+            (3, 1, 13, 'hm-rpc.1.001618A99C5BEF.10.STATE'),
+        ):
+            c = Controls()
+            c.update(state([1] * len(LAMPS)), 0)
+            c.page = page
+            tap(c, 110, 90 + row * 32)
+            self.assertEqual(c.command['lamp'], index)
+            self.assertEqual(LAMPS[index], address)
+        self.assertEqual([LAMP_ICONS[i] for i in (9, 10, 11, 12)],
+                         ['floor0', 'floor0', 'floor1', 'floor2'])
+
+    def test_swipe_cycles_through_all_rooms_and_backwards(self):
+        c = Controls()
+        for expected in (1, 2, 3, 4, 5, 0):
+            c.touch((160, 120), 0, True)
+            c.touch((90, 120), 1, True)
+            c.touch(None, 2, True)
+            self.assertEqual(c.page, expected)
+            self.assertIsNone(c.command)
+        c.touch((90, 120), 3, True)
+        c.touch((160, 120), 4, True)
+        c.touch(None, 5, True)
+        self.assertEqual(c.page, 5)
+
     def test_first_tap_only_opens_and_only_on_lamps_visible(self):
         c = Controls()
         c.update(state(), 0)
@@ -119,7 +166,7 @@ class CommandTests(unittest.TestCase):
             request = fetch.call_args_list[-1].args[0]
             self.assertIn('%23', request.full_url)
             self.assertIn('value=false&type=boolean&ack=false', request.full_url)
-        for invalid in (True, -1, 7, '4', None):
+        for invalid in (True, -1, len(LAMPS), '4', None):
             with patch('bridge.urlopen') as fetch:
                 with self.assertRaises(ValueError):
                     source.turn_off(invalid)

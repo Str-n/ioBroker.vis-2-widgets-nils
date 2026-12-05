@@ -120,15 +120,18 @@ vertical/short drags, indicator taps, and transparent pressed/hover states.
 
 ## Device-local theme selection
 
-`ThemeSelector` offers Ocean, Daytime, Midnight, Plum, Happy Mode, and Graphite. Each
+`ThemeSelector` offers Ocean, Daytime, Midnight, Plum, Happy Mode, Graphite, and Christmas. Each
 preset is maintained in `src-widgets/public/themes/<id>.json`. Run
 `npm run theme:generate` after editing a preset; `npm run theme:check` verifies
-that both generated CSS files match all six presets.
+that both generated CSS files match all seven presets.
 
 The selected ID is stored under `vis-2-widgets-nils-fork.theme` in localStorage,
 scoped to this browser profile and origin (scheme, host, and port). Clearing site
 data resets the preference. Invalid saved IDs fall back to Ocean; denied storage
 allows an in-memory selection for the page lifetime. No ioBroker state is written.
+The browser's local December automatically activates Christmas and keeps the
+stored preference for January. The date is checked at local midnight and when
+the page comes back into focus.
 
 The shared widget code restores `data-sh-theme` on the document root before its
 first render. Generated CSS changes only `--sh-*` tokens by default; it does not
@@ -138,7 +141,7 @@ Existing project rules with hard-coded colors must use the shared tokens to
 participate. Parent token overrides and explicit widget colors remain supported.
 
 The optional `smarthome-project.css` compatibility sheet also contains selectors
-for all six palettes, including the corresponding MUI color channels and legacy
+for all seven palettes, including the corresponding MUI color channels and legacy
 aliases. As before, import it only when project-wide MUI styling is intended.
 
 Custom React hosts can call `createSmartHomeTheme(overrides, themeId)` and use

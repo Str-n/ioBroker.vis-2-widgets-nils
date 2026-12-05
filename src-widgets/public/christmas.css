@@ -1,0 +1,48 @@
+/* VIS sets its view backgrounds inline, including the optional fixed-size canvas. */
+:root[data-sh-theme='christmas'] .vis-view:not(.vis-view .vis-view) {
+    background: var(--sh-bg) !important;
+    color: var(--sh-text) !important;
+}
+
+/* Move the shooting star below the header cards on views with horizontal navigation. */
+:root[data-sh-theme='christmas'] #root:has(> div > .MuiBox-root > .MuiTabs-root) {
+    --sh-christmas-sky-top: min(12vh, 88px);
+}
+
+:root[data-sh-theme='christmas']
+    :is(
+        main.sh-app,
+        .vis-view:not(.vis-view .vis-view, :has(> .vis-limit-screen)),
+        .vis-view:not(.vis-view .vis-view) > .vis-limit-screen
+    ) {
+    background: var(--sh-bg) url('./img/christmas-night-sky.webp') center var(--sh-christmas-sky-top, 0) /
+        max(100%, 45vh) auto no-repeat !important;
+}
+
+.sh-candle-flame {
+    filter: drop-shadow(0 0 2px #ffc663bb) drop-shadow(0 0 4px #ffb84c99);
+}
+
+:root[data-sh-theme='christmas'] body:not(.body-editor) #root::after {
+    --sh-christmas-bulb-glow: #fff9e8 0 1px, #ffd48c 1.5px, #ffb34e88 2px, #d2913b34 4px, transparent 9px;
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 451;
+    height: 20px;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 16px 6.5px, var(--sh-christmas-bulb-glow)),
+        radial-gradient(circle at 54px 6px, var(--sh-christmas-bulb-glow)),
+        radial-gradient(circle at 86px 6px, var(--sh-christmas-bulb-glow)),
+        radial-gradient(circle at 118px 5.5px, var(--sh-christmas-bulb-glow)),
+        radial-gradient(ellipse 43px 13px at 34px -8px, transparent 94%, #8b6a3d 97% 101%, transparent 106%),
+        radial-gradient(ellipse 38px 11.5px at 98px -7px, transparent 94%, #806239 97% 101%, transparent 106%);
+    background-repeat: repeat-x;
+    background-size: 128px 20px;
+}
+
+/* Hang the lights just below the 48px horizontal VIS navigation bar. */
+:root[data-sh-theme='christmas'] body:not(.body-editor) #root:has(> div > .MuiBox-root > .MuiTabs-root)::after {
+    top: 48px;
+}

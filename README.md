@@ -286,8 +286,14 @@ and change days-left values. With the preview running, use
 ### Theme selector
 
 Add the **Theme selector** widget (`tplNils2ThemeSelector`) to a view to choose
-between **Ocean**, **Daytime**, **Midnight**, **Plum**, **Happy Mode**, and **Graphite**.
-Ocean remains the default. Daytime is bright and airy; Happy Mode pairs sunny yellow, pink, and lavender with vivid accents. The other four presets are dark.
+between **Ocean**, **Daytime**, **Midnight**, **Plum**, **Happy Mode**, **Graphite**,
+and **Christmas**. Ocean is the default outside December.
+
+Christmas runs automatically throughout December according to the browser's
+local calendar. It adds a starry sky, a shooting star, and string lights to the
+dashboard, changes bulb icons to candles, and puts a Santa hat on the person in
+the blind dialog. The selector displays the active seasonal theme in December.
+On January 1, the previous choice returns automatically.
 
 Selection updates theme-aware widgets, their dialogs, and layouts using the
 shared theme tokens immediately. Explicit widget colors still take precedence.
@@ -302,4 +308,4 @@ application. The new selector controls the SmartHome color presets.
 
 Use `npm run setup:local-test` to preview the selector. Run
 `node scripts/check-theme-selector-preview.cjs` with the preview server running
-to check the six palettes, live updates, persistence, and storage fallbacks.
+to check the seven palettes, live updates, persistence, and December rollover.

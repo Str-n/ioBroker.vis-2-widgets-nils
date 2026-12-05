@@ -398,6 +398,8 @@
   "theme_attribution": "Theme attribution",
   "theme_name": "Theme name",
   "theme_selector": "Theme",
+  "theme_selector_december": "Theme (automatic in December)",
+  "theme_christmas": "Christmas",
   "theme_switcher": "Theme switcher",
   "theme_type": "Type",
   "theme_url": "Theme url",

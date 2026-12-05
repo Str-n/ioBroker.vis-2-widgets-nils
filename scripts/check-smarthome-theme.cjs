@@ -1,6 +1,7 @@
 /* global document, getComputedStyle -- Evaluated in Chromium by Puppeteer. */
 const assert = require('node:assert/strict');
 const puppeteer = require('puppeteer');
+const mockPreviewDate = require('./mock-preview-date.cjs');
 const preset = require('../src-widgets/public/themes/ocean.json');
 
 const palette = preset.colorSchemes.dark.palette;
@@ -46,6 +47,7 @@ async function main() {
     const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
     try {
         const page = await browser.newPage();
+        await mockPreviewDate(page);
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.setViewport({ width: 1440, height: 1050 });

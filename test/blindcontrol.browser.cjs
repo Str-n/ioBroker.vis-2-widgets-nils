@@ -31,8 +31,8 @@ const puppeteer = require('puppeteer');
             window.blindSubscriptions = new Map();
             window.blindValues = {
                 'blindcontrol.0.windows.one.enabled': true,
-                'blindcontrol.0.windows.one.autoOpenMorning': false,
-                'blindcontrol.0.windows.two.autoOpenMorning': false,
+                'blindcontrol.0.windows.one.autoMorningOpen': false,
+                'blindcontrol.0.windows.two.autoMorningOpen': false,
                 'blindcontrol.0.windows.two.enabled': false,
             };
             window.blindFail = false;
@@ -133,7 +133,7 @@ const puppeteer = require('puppeteer');
             morning,
         );
         assert.deepEqual(await page.evaluate(() => window.blindWrites.at(-1)), [
-            'blindcontrol.0.windows.one.autoOpenMorning',
+            'blindcontrol.0.windows.one.autoMorningOpen',
             { val: true, ack: false },
         ]);
         assert.equal(await page.$eval(toggle, el => el.checked), false, 'morning setting does not enable automation');
@@ -145,7 +145,7 @@ const puppeteer = require('puppeteer');
         assert.equal(await page.$eval(morning, el => el.checked), true, 'failed morning write retains value');
         await page.evaluate(() => {
             window.blindFail = false;
-            window.emitBlind('blindcontrol.0.windows.one.autoOpenMorning', false);
+            window.emitBlind('blindcontrol.0.windows.one.autoMorningOpen', false);
         });
         await page.waitForFunction(sel => !document.querySelector(sel).checked, {}, morning);
         await page.click(morning);
@@ -178,7 +178,7 @@ const puppeteer = require('puppeteer');
             0,
         );
         assert.equal(
-            await page.evaluate(() => window.blindSubscriptions.get('blindcontrol.0.windows.one.autoOpenMorning').size),
+            await page.evaluate(() => window.blindSubscriptions.get('blindcontrol.0.windows.one.autoMorningOpen').size),
             0,
         );
         await page.evaluate(() => window.mountBlind('blindcontrol.0.windows.one.enabled'));

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Fab, Popover, Slider } from '@mui/material';
+import { Fab, Popover, Slider, SvgIcon } from '@mui/material';
 import {
     Brightness6,
     DeviceThermostat,
@@ -15,9 +15,10 @@ import {
 } from '@mui/icons-material';
 
 import { Icon } from '@iobroker/gui-components';
-import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetState } from '@iobroker/types-vis-2';
+import type { RxRenderWidgetProps, RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker/types-vis-2';
 
 import Generic from './Generic';
+import { useSelectedTheme } from './theme/themeSelection';
 import '../public/smarthome.css';
 
 const MATERIAL_ICON_MAP: Record<string, React.ElementType> = {
@@ -68,6 +69,7 @@ interface SwitchButtonState extends VisRxWidgetState {
 }
 
 const LONG_PRESS_DELAY = 600;
+const iconStyle = { width: '70%', height: '70%' };
 
 function normalizeMaterialIconName(iconName?: string): string {
     return (iconName || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/_+/g, '-').replace(/-+/g, '-');
@@ -90,6 +92,97 @@ function getIconFromName(iconName?: string): React.ElementType | null {
     }
 
     return null;
+}
+
+function isBulbIcon(icon: React.ElementType | null): icon is typeof Lightbulb {
+    return icon === Lightbulb || icon === LightbulbOutlined;
+}
+
+function LightIcon({ bulb: Bulb, lit }: { bulb: typeof Lightbulb; lit: boolean }): React.JSX.Element {
+    const theme = useSelectedTheme();
+    const waxGradientId = `${React.useId()}-wax`;
+    if (theme !== 'christmas') {
+        return <Bulb style={iconStyle} />;
+    }
+
+    return (
+        <SvgIcon
+            data-sh-icon="candle"
+            style={{ ...iconStyle, overflow: 'visible' }}
+        >
+            {lit ? (
+                <>
+                    <defs>
+                        <linearGradient id={waxGradientId}>
+                            <stop stopColor="#D79442" />
+                            <stop
+                                offset="32%"
+                                stopColor="#FFDB96"
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor="#E4AC61"
+                            />
+                        </linearGradient>
+                    </defs>
+                    <path
+                        d="M7.6 11.8h8.8v10.1c0 1.7-8.8 1.7-8.8 0Z"
+                        fill={`url(#${waxGradientId})`}
+                    />
+                    <ellipse
+                        cx="12"
+                        cy="11.8"
+                        rx="4.4"
+                        ry="1.3"
+                        fill="#FFE8AE"
+                    />
+                    <path
+                        d="M9.6 12.8v4.7m1.7-4.4v2.1"
+                        fill="none"
+                        stroke="#FFF2C4"
+                        strokeOpacity="0.7"
+                        strokeWidth="0.7"
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M12 11.9v-2.7"
+                        stroke="#8A633C"
+                        strokeWidth="0.7"
+                        strokeLinecap="round"
+                    />
+                    <g
+                        data-sh-flame=""
+                        className="sh-candle-flame"
+                    >
+                        <path
+                            d="M12 0.6c-0.6 2.9-1.9 5-1.9 7.1 0 1.4 0.8 2.3 1.9 2.3s1.9-0.9 1.9-2.3c0-2.1-1.3-4.6-1.9-7.1Z"
+                            fill="#FFC36A"
+                        />
+                        <path
+                            d="M12 3.3c-0.4 1.8-1 3.3-1 4.5 0 0.8 0.4 1.4 1 1.4s1-0.6 1-1.4c0-1.2-0.6-2.9-1-4.5Z"
+                            fill="#FFF8DA"
+                        />
+                    </g>
+                </>
+            ) : (
+                <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.55"
+                    strokeLinecap="round"
+                >
+                    <path d="M12 4v3" />
+                    <rect
+                        x="8"
+                        y="9"
+                        width="8"
+                        height="13"
+                        rx="1"
+                    />
+                </g>
+            )}
+        </SvgIcon>
+    );
 }
 
 export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButtonState> {
@@ -225,9 +318,24 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
 
     private longPressTriggered = false;
 
+    private get isEditing(): boolean {
+        return this.props.editMode || this.state.editMode;
+    }
+
     async componentDidMount(): Promise<void> {
         super.componentDidMount();
         await this.readControlObjects();
+    }
+
+    componentDidUpdate(prevProps: VisRxWidgetProps, prevState: typeof this.state): void {
+        super.componentDidUpdate(prevProps, prevState);
+        if (this.isEditing && !prevProps.editMode && !prevState.editMode) {
+            this.cancelLongPress();
+            this.longPressTriggered = false;
+            if (this.state.controlsOpen) {
+                this.setState({ controlsOpen: false });
+            }
+        }
     }
 
     componentWillUnmount(): void {
@@ -308,6 +416,10 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
     }
 
     private openControls = (rawValue: unknown): void => {
+        if (this.isEditing) {
+            return;
+        }
+
         const controls = (['brightness', 'color_temperature'] as LightControl[]).filter(control =>
             this.getControlId(control),
         );
@@ -378,7 +490,7 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
                             }
                         }}
                         onChangeCommitted={(_event, newValue) => {
-                            if (typeof newValue === 'number') {
+                            if (!this.isEditing && typeof newValue === 'number') {
                                 this.props.context.setValue(id, newValue / this.getControlScale(control));
                             }
                         }}
@@ -483,17 +595,24 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
 
     private writePressValue(currentValue: unknown): void {
         const pressValue = this.getPressValue(currentValue);
-        if (pressValue !== undefined) {
+        if (!this.isEditing && pressValue !== undefined) {
             this.props.context.setValue(this.state.rxData.oid, pressValue);
         }
     }
 
-    private getIconElement(iconName: string | undefined): React.JSX.Element {
+    private getIconElement(iconName: string | undefined, isOn: boolean): React.JSX.Element {
         const MaterialIcon = getIconFromName(iconName);
 
+        if (isBulbIcon(MaterialIcon)) {
+            return (
+                <LightIcon
+                    bulb={MaterialIcon}
+                    lit={isOn}
+                />
+            );
+        }
         if (MaterialIcon) {
-            const IconComponent = MaterialIcon;
-            return <IconComponent style={{ width: '70%', height: '70%' }} />;
+            return <MaterialIcon style={iconStyle} />;
         }
 
         const src = iconName || 'power';
@@ -501,8 +620,7 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
             <Icon
                 src={src}
                 style={{
-                    width: '70%',
-                    height: '70%',
+                    ...iconStyle,
                     color: 'currentColor',
                 }}
             />
@@ -529,14 +647,14 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
         const background =
             (isOn ? this.state.rxData.backgroundOn : this.state.rxData.backgroundOff) || this.state.rxData.background;
 
-        const disabled = this.state.rxData.readOnly === true || this.state.rxData.readOnly === 'true';
+        const isEditing = this.isEditing;
+        const disabled = isEditing || this.state.rxData.readOnly === true || this.state.rxData.readOnly === 'true';
         const hasControls = !!(this.getControlId('brightness') || this.getControlId('color_temperature'));
         const isLight =
             hasControls ||
-            [this.state.rxData['icon-on'], this.state.rxData['icon-off']].some(name => {
-                const icon = getIconFromName(name);
-                return icon === Lightbulb || icon === LightbulbOutlined;
-            });
+            [this.state.rxData['icon-on'], this.state.rxData['icon-off']].some(name =>
+                isBulbIcon(getIconFromName(name)),
+            );
 
         return (
             <>
@@ -554,8 +672,11 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
                     }
                     disabled={disabled}
                     onPointerDown={e => {
+                        if (disabled) {
+                            return;
+                        }
                         e.stopPropagation();
-                        if (!disabled && hasControls && e.button === 0) {
+                        if (hasControls && e.button === 0) {
                             e.currentTarget.setPointerCapture(e.pointerId);
                             this.startLongPress(rawValue);
                         }
@@ -564,19 +685,20 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
                     onPointerCancel={this.cancelLongPress}
                     onPointerLeave={this.cancelLongPress}
                     onContextMenu={e => {
-                        if (hasControls) {
+                        if (!disabled && hasControls) {
                             e.preventDefault();
                         }
                     }}
                     onClick={e => {
+                        if (disabled) {
+                            return;
+                        }
                         e.stopPropagation();
                         if (this.longPressTriggered) {
                             this.longPressTriggered = false;
                             return;
                         }
-                        if (!disabled) {
-                            this.writePressValue(rawValue);
-                        }
+                        this.writePressValue(rawValue);
                     }}
                     sx={{
                         width: '100%',
@@ -585,12 +707,13 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
                         minHeight: 0,
                         padding: 0,
                         touchAction: 'manipulation',
+                        pointerEvents: isEditing ? 'none' : undefined,
                     }}
                     aria-label={isOn ? 'on' : 'off'}
-                    aria-haspopup={hasControls ? 'dialog' : undefined}
-                    aria-expanded={hasControls ? !!this.state.controlsOpen : undefined}
+                    aria-haspopup={!isEditing && hasControls ? 'dialog' : undefined}
+                    aria-expanded={!isEditing && hasControls ? !!this.state.controlsOpen : undefined}
                 >
-                    {this.getIconElement(iconName)}
+                    {this.getIconElement(iconName, isOn)}
                     {this.getControlId('brightness') ? (
                         <span
                             aria-hidden="true"
@@ -618,25 +741,27 @@ export default class SwitchButton extends Generic<SwitchButtonRxData, SwitchButt
                         </span>
                     ) : null}
                 </Fab>
-                <Popover
-                    open={!!this.state.controlsOpen}
-                    anchorEl={this.fabRef.current}
-                    onClose={() => this.setState({ controlsOpen: false })}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                    transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-                    slotProps={{
-                        paper: {
-                            elevation: 6,
-                            style: { marginTop: 8, padding: 16, minWidth: 230, borderRadius: 8 },
-                            onPointerDown: (event: React.PointerEvent<HTMLElement>) => event.stopPropagation(),
-                        },
-                    }}
-                >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                        {this.renderControl('brightness')}
-                        {this.renderControl('color_temperature')}
-                    </div>
-                </Popover>
+                {!isEditing ? (
+                    <Popover
+                        open={!!this.state.controlsOpen}
+                        anchorEl={this.fabRef.current}
+                        onClose={() => this.setState({ controlsOpen: false })}
+                        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                        slotProps={{
+                            paper: {
+                                elevation: 6,
+                                style: { marginTop: 8, padding: 16, minWidth: 230, borderRadius: 8 },
+                                onPointerDown: (event: React.PointerEvent<HTMLElement>) => event.stopPropagation(),
+                            },
+                        }}
+                    >
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                            {this.renderControl('brightness')}
+                            {this.renderControl('color_temperature')}
+                        </div>
+                    </Popover>
+                ) : null}
             </>
         );
     }

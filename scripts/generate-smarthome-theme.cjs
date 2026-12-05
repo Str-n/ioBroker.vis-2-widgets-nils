@@ -3,7 +3,7 @@ const path = require('node:path');
 const { createTheme } = require('../src-widgets/node_modules/@mui/material/styles');
 
 const publicDir = path.resolve(__dirname, '../src-widgets/public');
-const presetNames = ['ocean', 'daytime', 'midnight', 'plum', 'happymode', 'graphite'];
+const presetNames = ['ocean', 'daytime', 'midnight', 'plum', 'happymode', 'graphite', 'christmas'];
 const banner = '/* Generated from themes/*.json by npm run theme:generate. Do not edit. */\n';
 let tokenCss = `${banner}/* Namespaced tokens inherit into widgets and project layouts. */\n`;
 let projectCss = `${banner}/* Explicit project-wide compatibility opt-in; includes the editor's MUI CSS. */\n@import url('./smarthome.css');\n`;

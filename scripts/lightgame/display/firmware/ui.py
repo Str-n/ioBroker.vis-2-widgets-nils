@@ -108,7 +108,20 @@ class UI:
         def box(a, b, w, h):
             d.rect(x + a * scale, y + b * scale, w * scale, h * scale, color)
 
-        if kind == 'sofa':
+        if kind.startswith('floor'):
+            # Three-storey house: light up the appropriate floor, not just a colour.
+            line(2, 9, 16, 0)
+            line(16, 0, 30, 9)
+            box(5, 9, 23, 16)
+            line(6, 17, 26, 17)
+            if kind == 'floor2':
+                line(11, 7, 21, 7)
+                line(13, 5, 19, 5)
+                line(15, 3, 17, 3)
+            elif kind in ('floor0', 'floor1'):
+                d.fill_rect(x + 8 * scale, y + (19 if kind == 'floor0' else 11) * scale,
+                            17 * scale, 4 * scale, color)
+        elif kind == 'sofa':
             box(5, 2, 22, 13)
             box(1, 10, 5, 11)
             box(26, 10, 5, 11)
@@ -124,6 +137,30 @@ class UI:
             line(8, 0, 13, 0)
             line(19, 0, 24, 0)
             line(12, 14, 20, 14)
+        elif kind == 'bath':
+            line(2, 12, 30, 12)
+            line(4, 12, 7, 21)
+            line(7, 21, 25, 21)
+            line(25, 21, 28, 12)
+            line(8, 21, 8, 24)
+            line(24, 21, 24, 24)
+            line(7, 11, 7, 3)
+            line(7, 3, 13, 3)
+            line(13, 3, 13, 6)
+        elif kind == 'desk':
+            box(8, 1, 17, 12)
+            line(16, 13, 16, 16)
+            line(12, 16, 21, 16)
+            line(2, 18, 30, 18)
+            line(5, 18, 5, 24)
+            line(27, 18, 27, 24)
+        elif kind == 'door':
+            box(6, 1, 21, 23)
+            line(9, 3, 20, 6)
+            line(20, 6, 20, 23)
+            line(9, 3, 9, 23)
+            line(16, 14, 17, 14)
+            line(1, 24, 31, 24)
         elif kind == 'table':
             line(2, 7, 30, 7)
             line(5, 7, 5, 23)
@@ -146,10 +183,12 @@ class UI:
             line(14, 23, 18, 23)
 
     def room(self, controls, online, now):
-        from controls import LABELS, ROOMS
+        from controls import LABELS, ROOMS, ROOM_ICONS, LAMP_ICONS, PAGE_COUNT
         d = self.lcd
         d.fill(BG)
-        self.icon('sofa' if controls.page == 1 else 'oven', 88, 18, TEAL, 2)
+        self.icon(ROOM_ICONS[controls.page - 1], 88, 18, TEAL, 2)
+        if controls.page in (3, 5):
+            self.icon('floors', 160, 34, MUTED)
         # Inset arrows stay away from the least sensitive circular edge.
         for x, direction in ((25, -1), (215, 1)):
             d.line(x - direction * 5, 111, x + direction * 2, 119, MUTED)
@@ -164,7 +203,7 @@ class UI:
                 d.fill_rect(48, y, 144, 29, TRACK)
                 if controls.press and controls.press[4] == lamp and not controls.moved:
                     d.rect(48, y, 144, 29, TEAL)
-                kind = ('bulb', 'bulb', 'bulb', 'table', 'island', 'oven', 'cupboard')[lamp]
+                kind = LAMP_ICONS[lamp]
                 self.icon(kind, 54, y + 2, GOLD)
                 d.text(LABELS[lamp], 94, y + 11, WHITE)
                 if pending:
@@ -184,8 +223,8 @@ class UI:
                     d.line(95, 117, 111, 133, TEAL)
                     d.line(111, 133, 147, 96, TEAL)
                     self.text('Alles aus!', 154, MUTED)
-        for page in range(3):
-            self.circle(104 + page * 16, 220, 3, TEAL if page == controls.page else MUTED)
+        for page in range(PAGE_COUNT):
+            self.circle(120 - (PAGE_COUNT - 1) * 8 + page * 16, 220, 3, TEAL if page == controls.page else MUTED)
         if now < controls.error_until:
             self.text('Nochmal tippen', 207, GOLD)
         d.show()

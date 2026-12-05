@@ -108,7 +108,7 @@ export default function BlindControlSettings({ enabledOid, socket }: BlindContro
         return <Typography variant="body2">{Generic.t('blind_control_not_configured')}</Typography>;
     }
     const morningOid = enabledOid.endsWith('.enabled')
-        ? enabledOid.replace(/\.enabled$/, '.autoOpenMorning')
+        ? enabledOid.replace(/\.enabled$/, '.autoMorningOpen')
         : undefined;
 
     return (

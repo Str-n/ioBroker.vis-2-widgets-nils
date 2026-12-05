@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const puppeteer = require('puppeteer');
+const mockPreviewDate = require('../scripts/mock-preview-date.cjs');
 const artifacts = '/tmp/actual-review';
 fs.mkdirSync(artifacts, { recursive: true });
 
@@ -8,6 +9,7 @@ fs.mkdirSync(artifacts, { recursive: true });
     const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], pipe: true });
     try {
         const page = await browser.newPage();
+        await mockPreviewDate(page);
         const errors = [];
         page.on('pageerror', error => { errors.push(error.message); console.error('Browser:', error.message); });
         await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 2 });
@@ -73,7 +75,7 @@ fs.mkdirSync(artifacts, { recursive: true });
 
         console.log('Checking custom settings and transparent mode');
         await render({ noCard: true, noChart: true, 'noChart-secondary': true, 'title-main': 'Basement', 'unit-main': 'K', 'font-size-main': '30', 'font-style-main': 'italic', 'color-main': '#a020f0', 'color-secondary': '#008000' });
-        await page.waitForSelector(`${card}.sh-actual--bare:not(.sh-actual--chart)`);
+        await page.waitForSelector(`${card}.sh-actual--bare:not(.sh-actual--chart):not([role="button"])`);
         assert.equal(await page.$eval(card, el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
         const main = `${card} .sh-actual__reading--main`;
         assert((await page.$eval(main, el => el.textContent)).includes('Basement'));

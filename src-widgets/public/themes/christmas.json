@@ -1,0 +1,70 @@
+{
+    "defaultColorScheme": "dark",
+    "colorSchemes": {
+        "light": false,
+        "dark": {
+            "palette": {
+                "primary": { "main": "#F5D79B", "light": "#FFEDC7", "dark": "#DDB373", "contrastText": "#142822" },
+                "secondary": { "main": "#FF9D9F", "light": "#FFD0CA", "dark": "#E7777F", "contrastText": "#40202A" },
+                "background": { "default": "#021D16", "paper": "#0C3027" },
+                "text": { "primary": "#FFF5E7", "secondary": "#E4E4D4", "disabled": "#ADC0B4" },
+                "divider": "#628473",
+                "info": { "main": "#C2DFDB", "contrastText": "#142822" },
+                "success": { "main": "#ADE2BF", "contrastText": "#142822" },
+                "warning": { "main": "#F7D082", "contrastText": "#142822" },
+                "error": { "main": "#FFB2B4", "contrastText": "#40202A" },
+                "grey": {
+                    "50": "#FFF5E7", "100": "#E4E4D4", "200": "#D1DDCD", "300": "#BBCDBF",
+                    "400": "#ADC0B4", "500": "#628473", "600": "#2C5748", "700": "#12392D",
+                    "800": "#0C3027", "900": "#021D16"
+                },
+                "action": {
+                    "active": "#E4E4D4",
+                    "hover": "rgba(245, 215, 155, 0.08)",
+                    "selected": "rgba(245, 215, 155, 0.16)",
+                    "focus": "rgba(245, 215, 155, 0.20)",
+                    "disabled": "#ADC0B4",
+                    "disabledBackground": "rgba(173, 192, 180, 0.12)"
+                }
+            }
+        }
+    },
+    "smartHome": {
+        "surfaceRaised": "#12392D",
+        "wall": "#BBCDBF",
+        "floorplan": {
+            "fillOpacity": 0.18,
+            "innerWallOpacity": 0.8,
+            "outerWallWidth": "2.5px",
+            "innerWallWidth": "1.5px",
+            "shadow": "none"
+        },
+        "lightOn": "#F7D082",
+        "switchOn": "#FF9D9F",
+        "switchOff": "#A4C8AB",
+        "blindScene": {
+            "background": "#17372E",
+            "frame": "#386253",
+            "frameInner": "#18372E",
+            "glassTop": "#BBD9D2",
+            "glassBottom": "#F3E2C7",
+            "hill": "#94B9AC",
+            "hillMid": "#78A192",
+            "hillDeep": "#5D897B",
+            "person": "#102720",
+            "sun": "#FFE9B9",
+            "slat": "#CCD6CD",
+            "slatLine": "#819A8E"
+        },
+        "radiusCard": "22px",
+        "radiusControl": "14px",
+        "radiusChip": "16px",
+        "shadowControl": "0 4px 12px rgba(6, 19, 14, 0.32)",
+        "shadowCard": "0 8px 24px rgba(6, 19, 14, 0.35)",
+        "shadowBadge": "0 1px 3px rgba(6, 19, 14, 0.40)",
+        "legacyShadowColor": "rgba(6, 19, 14, 0.36)"
+    },
+    "components": {
+        "MuiPaper": { "styleOverrides": { "root": { "backgroundImage": "none" } } }
+    }
+}

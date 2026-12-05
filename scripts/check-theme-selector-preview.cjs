@@ -1,7 +1,8 @@
-/* global document, getComputedStyle, localStorage, Storage -- Evaluated in Chromium by Puppeteer. */
+/* global document, getComputedStyle, Image, localStorage, Storage, window -- Evaluated in Chromium by Puppeteer. */
 const assert = require('node:assert/strict');
 const puppeteer = require('puppeteer');
-const names = ['ocean', 'daytime', 'midnight', 'plum', 'happymode', 'graphite'];
+const mockPreviewDate = require('./mock-preview-date.cjs');
+const names = ['ocean', 'daytime', 'midnight', 'plum', 'happymode', 'graphite', 'christmas'];
 const presets = Object.fromEntries(names.map(name => [name, require(`../src-widgets/public/themes/${name}.json`)]));
 const key = 'vis-2-widgets-nils-fork.theme';
 const selector = '.sh-theme-selector select';
@@ -38,9 +39,10 @@ async function main() {
             assert.ok(contrast(foreground, preset.smartHome.surfaceRaised) >= 3, `${id}: readable controls`);
         }
     }
-    const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+    const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], pipe: true });
     try {
         const page = await browser.newPage();
+        await mockPreviewDate(page);
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         const url = process.argv[2] || 'http://127.0.0.1:4174/test-dashboard.html';
@@ -78,6 +80,7 @@ async function main() {
             assert.equal(await page.evaluate(storageKey => localStorage.getItem(storageKey), key), id);
         }
         await page.keyboard.press('Escape');
+        await page.select(selector, 'graphite');
         await page.reload();
         await page.waitForSelector(selector);
         assert.equal(await page.$eval(selector, node => node.value), 'graphite');
@@ -102,6 +105,7 @@ async function main() {
         }
 
         const other = await browser.newPage();
+        await mockPreviewDate(other);
         await other.goto(url);
         await other.waitForSelector(selector);
         await page.select(selector, 'daytime');
@@ -115,6 +119,56 @@ async function main() {
             await page.waitForSelector(selector);
             assert.equal(await page.$eval(selector, node => node.value), 'ocean');
         }
+
+        await page.select(selector, 'plum');
+        const setDate = (...date) =>
+            page.evaluate(parts => {
+                window.setPreviewDate(...parts);
+                window.dispatchEvent(new Event('focus'));
+            }, date);
+        await setDate(2026, 10, 30, 23, 59, 59, 500);
+        await page.waitForFunction(target => document.querySelector(target).value === 'christmas', {}, selector);
+        assert.equal(await page.$eval(selector, node => node.disabled), true);
+        assert.equal(await page.evaluate(storageKey => localStorage.getItem(storageKey), key), 'plum');
+        const wallpaper = (await color('main.sh-app', 'backgroundImage')).match(
+            /^url\("(.+\/christmas-night-sky(?:-[\w-]+)?\.webp)"\)$/,
+        );
+        assert.ok(wallpaper, 'Christmas uses the night sky background');
+        await page.evaluate(async src => {
+            const image = new Image();
+            image.src = src;
+            await image.decode();
+        }, wallpaper[1]);
+        assert.equal(await page.$eval('#root', node => getComputedStyle(node, '::after').pointerEvents), 'none');
+
+        const light = '[data-preview="default-light"] .sh-control';
+        const candle = `${light} [data-sh-icon="candle"]`;
+        await page.waitForSelector(`${candle} [data-sh-flame]`);
+        await page.click(light);
+        await page.waitForSelector(`${candle} [data-sh-flame]`, { hidden: true });
+        assert.ok(await page.$(candle));
+        assert.equal(await page.$('[data-preview="default-switch"] [data-sh-icon="candle"]'), null);
+        await page.click('button[aria-label^="Living room window"]');
+        const hat = '[role="dialog"] [data-sh-decoration="santa-hat"]';
+        await page.waitForSelector(hat, { visible: true });
+
+        const december = await browser.newPage();
+        await mockPreviewDate(december, 2026, 11, 31, 12);
+        await december.goto(url);
+        await december.waitForSelector(selector);
+        assert.equal(await december.$eval(selector, node => node.value), 'christmas');
+        assert.equal(await december.evaluate(storageKey => localStorage.getItem(storageKey), key), 'plum');
+        await december.close();
+
+        await setDate(2026, 11, 31, 23, 59, 59, 500);
+        await page.waitForFunction(target => document.querySelector(target).value === 'plum', {}, selector);
+        assert.equal(await page.$eval(selector, node => node.disabled), false);
+        assert.equal(await color('main.sh-app', 'backgroundImage'), 'none');
+        await page.waitForSelector(hat, { hidden: true });
+        assert.equal(await page.$(candle), null);
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[role="dialog"]', { hidden: true });
+
         await page.evaluateOnNewDocument(storageKey => {
             const get = Storage.prototype.getItem;
             const set = Storage.prototype.setItem;
@@ -142,7 +196,7 @@ async function main() {
         assert.deepEqual(errors, []);
         await page.screenshot({ path: '/tmp/theme-selector-preview.png', fullPage: true });
         console.log(
-            'Passed: six themes, contrast, live CSS and portal updates, explicit colors, reload, cross-tab sync, invalid/blocked storage.',
+            'Passed: seven palettes, contrast, portal updates, explicit colors, storage, December rollover, and Christmas decorations.',
         );
     } finally {
         await browser.close();

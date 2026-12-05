@@ -1,12 +1,17 @@
 """Touch navigation independent of the LCD and I2C driver."""
-ROOMS = ((0, 1, 2), (3, 4, 5, 6))
-LABELS = ('1', '2', '3', 'Tisch', 'Insel', 'Kueche', 'Schrank')
+ROOMS = ((0, 1, 2), (3, 4, 5, 6), (7, 13), (8,), (9, 10, 11, 12))
+ROOM_ICONS = ("sofa", "oven", "bath", "desk", "door")
+PAGE_COUNT = len(ROOMS) + 1
+LABELS = ('1', '2', '3', 'Tisch', 'Insel', 'Kueche', 'Schrank', 'Unten', 'Licht', 'Unten1', 'Unten2', 'Oben', 'Dach', 'Oben')
+LAMP_ICONS = ('bulb', 'bulb', 'bulb', 'table', 'island', 'oven', 'cupboard',
+              'floor0', 'bulb', 'floor0', 'floor0', 'floor1', 'floor2', 'floor1')
+LAMP_COUNT = len(LABELS)
 
 
 class Controls:
     def __init__(self):
         self.page = 0
-        self.lights = [-1] * 7
+        self.lights = [-1] * LAMP_COUNT
         self.session = None
         self.command = None
         self.serial = 0
@@ -23,11 +28,11 @@ class Controls:
             self.session = session
             self.command = None
             self.press = None
-        lights = packet.get('lights', [-1] * 7)
-        if isinstance(lights, list) and len(lights) == 7 and all(type(v) is int and v in (-1, 0, 1) for v in lights):
+        lights = packet.get('lights', [-1] * LAMP_COUNT)
+        if isinstance(lights, list) and len(lights) == LAMP_COUNT and all(type(v) is int and v in (-1, 0, 1) for v in lights):
             self.lights = lights
         else:
-            self.lights = [-1] * 7
+            self.lights = [-1] * LAMP_COUNT
         result = packet.get('result', {})
         if self.command:
             if result.get('id') == self.command['id'] and result.get('ok') is False:
@@ -64,7 +69,7 @@ class Controls:
                 self.press = (ox, oy, x, y, key, page)
                 dx, dy = x - ox, y - oy
                 if not self.swiped and abs(dx) >= 30 and abs(dx) > abs(dy) * 1.4:
-                    self.page = (self.page + (1 if dx < 0 else -1)) % 3
+                    self.page = (self.page + (1 if dx < 0 else -1)) % PAGE_COUNT
                     self.swiped = True
             return
         if self.press is None:
@@ -80,9 +85,9 @@ class Controls:
             elif y < 72:  # Room icon is also the home button.
                 self.page = 0
             elif x < 40:
-                self.page = (self.page - 1) % 3
+                self.page = (self.page - 1) % PAGE_COUNT
             elif x > 200:
-                self.page = (self.page + 1) % 3
+                self.page = (self.page + 1) % PAGE_COUNT
             elif online and self.session and not self.command and page == self.page and key is not None and self.hit(x, y) == key:
                 self.serial += 1
                 self.command = {'id': self.serial, 'lamp': key, 'session': self.session}
@@ -90,7 +95,7 @@ class Controls:
 
     def tick(self, now, online):
         if not online:
-            self.lights = [-1] * 7
+            self.lights = [-1] * LAMP_COUNT
             self.command = None
         if self.command and now - self.pending_since > 6500:
             self.command = None

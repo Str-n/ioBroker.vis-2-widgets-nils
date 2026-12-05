@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const puppeteer = require('puppeteer');
+const mockPreviewDate = require('../scripts/mock-preview-date.cjs');
 
 const url = process.env.DEHUMIDIFIER_PREVIEW_URL || 'http://127.0.0.1:4174/test-dashboard.html';
 const artifacts = '/tmp/dehumidifier-review';
@@ -10,6 +11,7 @@ fs.mkdirSync(artifacts, { recursive: true });
     const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], pipe: true });
     try {
         const page = await browser.newPage();
+        await mockPreviewDate(page);
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.setViewport({ width: 1100, height: 800, deviceScaleFactor: 2 });

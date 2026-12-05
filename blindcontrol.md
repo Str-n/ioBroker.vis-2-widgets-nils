@@ -116,7 +116,7 @@ Im Urlaubsmodus gelten grundsätzlich dieselben Hitzeschutzregeln.
 Zusätzlich:
 
 - werden morgens alle aktivierten Rollläden automatisch berücksichtigt,
-- unabhängig von deren Einstellung `autoOpenMorning`,
+- unabhängig von deren Einstellung `autoMorningOpen`,
 - werden abends alle aktivierten Rollläden automatisch geschlossen.
 
 Der Urlaubsmodus ersetzt nicht den Hitzeschutz, sondern ergänzt ihn.
@@ -1001,7 +1001,7 @@ Dieser Modus ist insbesondere für Balkon- und Terrassentüren vorgesehen.
 Pro Fenster:
 
 ```text
-autoOpenMorning
+autoMorningOpen
 morningOpenPosition
 ```
 
@@ -1010,13 +1010,13 @@ Beispiel:
 Wohnzimmer:
 
 ```text
-autoOpenMorning = true
+autoMorningOpen = true
 ```
 
 Schlafzimmer:
 
 ```text
-autoOpenMorning = false
+autoMorningOpen = false
 ```
 
 Die Einstellung wird im normalen Modus respektiert.
@@ -1053,7 +1053,7 @@ Dadurch wird vermieden:
 Im Urlaubsmodus wird:
 
 ```text
-autoOpenMorning
+autoMorningOpen
 ```
 
 für alle aktivierten Fenster übersteuert.
@@ -1150,7 +1150,7 @@ sunAzimuthMax #optional
 sunElevationMin #optional
 sunElevationMax #optional
 
-autoOpenMorning #optional
+autoMorningOpen #optional
 morningOpenPosition #optional
 
 temperatureOffset #optional
@@ -1800,7 +1800,7 @@ Die Implementierung gilt fachlich als erfolgreich, wenn mindestens folgende Test
 16. Bei moderatem Wetter bleibt Tageslicht erhalten.
 17. Kurzfristige Bewölkungsänderungen verursachen kein Hin-und-Her-Fahren.
 18. Abendliche Abkühlung kann eine stufenweise Öffnung auslösen.
-19. Im Normalmodus wird `autoOpenMorning=false` respektiert.
+19. Im Normalmodus wird `autoMorningOpen=false` respektiert.
 20. Im Urlaubsmodus werden alle aktivierten Fenster morgens berücksichtigt.
 21. Im Urlaubsmodus werden alle aktivierten Fenster abends geschlossen.
 22. Ungültige oder fehlende Eingangsdaten führen zu keiner Bewegung.

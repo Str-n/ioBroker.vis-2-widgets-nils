@@ -3,18 +3,19 @@ import type { RxRenderWidgetProps, RxWidgetInfo } from '@iobroker/types-vis-2';
 
 import Generic from './Generic';
 import { themeNames, isSmartHomeThemeId } from './theme/presets';
-import { selectSmartHomeTheme, useSelectedTheme } from './theme/themeSelection';
+import { selectSmartHomeTheme, useChristmasSeason, useSelectedTheme } from './theme/themeSelection';
 import '../public/smarthome.css';
 import './ThemeSelector.css';
 
 function ThemeSelection({ disabled }: { disabled: boolean }): React.JSX.Element {
     const selected = useSelectedTheme();
+    const christmasSeason = useChristmasSeason();
     return (
         <label className="sh-theme sh-theme-selector">
-            <span>{ThemeSelector.t('theme_selector')}</span>
+            <span>{ThemeSelector.t(christmasSeason ? 'theme_selector_december' : 'theme_selector')}</span>
             <select
                 value={selected}
-                disabled={disabled}
+                disabled={disabled || christmasSeason}
                 onPointerDown={event => event.stopPropagation()}
                 onClick={event => event.stopPropagation()}
                 onChange={event => {
@@ -28,7 +29,7 @@ function ThemeSelection({ disabled }: { disabled: boolean }): React.JSX.Element 
                         key={id}
                         value={id}
                     >
-                        {name}
+                        {id === 'christmas' ? ThemeSelector.t('theme_christmas') : name}
                     </option>
                 ))}
             </select>

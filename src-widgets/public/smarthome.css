@@ -1,6 +1,7 @@
 /* Shared styles consume the generated theme. Only namespaced variable defaults
    are global; importing this file does not override the editor or MUI palette. */
 @import url('./smarthome-tokens.css');
+@import url('./christmas.css');
 
 .sh-theme,
 .sh-app {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSelectedTheme } from '../theme/themeSelection';
 
 const svgLayerStyle: React.CSSProperties = {
     position: 'absolute',
@@ -119,6 +120,7 @@ export function BlindSceneBackdrop(): React.JSX.Element {
 }
 
 export function BlindSceneForeground(): React.JSX.Element {
+    const theme = useSelectedTheme();
     const id = React.useId().replace(/:/g, '');
     const openingClipId = `${id}-opening`;
     const frameShadeId = `${id}-frame-shade`;
@@ -234,6 +236,28 @@ export function BlindSceneForeground(): React.JSX.Element {
                 strokeOpacity="0.55"
                 strokeWidth="2"
             />
+            {theme === 'christmas' ? (
+                <g data-sh-decoration="santa-hat">
+                    <path
+                        d="M550 623c12-37 30-78 55-107 23-26 50-43 81-38 39 7 78 38 102 81l-28 15c-16-18-32-33-52-43 9 23 19 50 31 82l-189 10Z"
+                        fill="#BF3045"
+                    />
+                    <path
+                        d="M708 531c20 10 36 25 52 43l28-15c-24-43-63-74-102-81-5-1-11-1-16 0 16 13 29 31 38 53Z"
+                        fill="#8C2137"
+                    />
+                    <path
+                        d="M559 605c52-19 121-20 177-5 12 3 19 14 16 26s-14 18-25 15c-50-14-111-13-158 4-11 4-23-1-27-12s4-24 17-28Z"
+                        fill="#FFF2DC"
+                    />
+                    <circle
+                        cx="781"
+                        cy="572"
+                        r="20"
+                        fill="#FFF2DC"
+                    />
+                </g>
+            ) : null}
         </svg>
     );
 }
